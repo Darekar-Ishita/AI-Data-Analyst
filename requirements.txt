@@ -6,7 +6,9 @@ plotly
 openpyxl
 langchain
 langchain-core
-langchain-openai
+langchain-groq
 python-dotenv
 sqlglot
 pytest
+statsmodels
+reportlab

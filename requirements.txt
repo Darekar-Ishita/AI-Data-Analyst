@@ -1,0 +1,12 @@
+streamlit
+pandas
+numpy
+duckdb
+plotly
+openpyxl
+langchain
+langchain-core
+langchain-openai
+python-dotenv
+sqlglot
+pytest

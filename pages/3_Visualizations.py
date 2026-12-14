@@ -6,6 +6,8 @@ import plotly.express as px
 import plotly.figure_factory as ff
 import streamlit as st
 
+from src.ui import apply_global_styles, render_sidebar
+
 
 # ==========================================================
 # 1. PAGE CONFIGURATION
@@ -17,6 +19,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+apply_global_styles()
 
 
 # ==========================================================
@@ -46,10 +50,6 @@ st.markdown("""
 
 [data-testid="stSidebarNav"] {
     display: none !important;
-}
-
-[data-testid="stSidebar"] {
-    min-width: 260px;
 }
 
 .block-container {
@@ -91,57 +91,7 @@ st.markdown("""
 # 4. CUSTOM SIDEBAR
 # ==========================================================
 
-with st.sidebar:
-
-    st.markdown(
-        '<div style="font-size:24px;font-weight:750;">'
-        '📊 DataPilot AI</div>',
-        unsafe_allow_html=True
-    )
-
-    st.caption("Intelligent Data Analytics Platform")
-
-    st.divider()
-
-    st.markdown("### Navigation")
-
-    st.page_link("app.py", label="Dashboard", icon="🏠")
-
-    st.page_link(
-        "pages/1_Data_Explorer.py",
-        label="Data Explorer",
-        icon="📁"
-    )
-
-    st.page_link(
-        "pages/2_AI_Chat.py",
-        label="AI Analyst Chat",
-        icon="🤖"
-    )
-
-    st.page_link(
-        "pages/3_Visualizations.py",
-        label="Visualizations",
-        icon="📈"
-    )
-
-    st.page_link(
-        "pages/4_Reports.py",
-        label="Reports",
-        icon="📑"
-    )
-
-    st.divider()
-
-    st.markdown("### AI Engine")
-    st.markdown("🟢 Groq API")
-    st.markdown("🟢 DuckDB")
-    st.markdown("🟢 Pandas")
-    st.markdown("🟢 Plotly")
-
-    st.divider()
-
-    st.caption("DataPilot AI | Version 1.0")
+render_sidebar()
 
 
 # ==========================================================
@@ -624,7 +574,7 @@ try:
 
         st.plotly_chart(
             fig,
-            use_container_width=True
+            width="stretch"
         )
 
         # Download chart as interactive HTML.

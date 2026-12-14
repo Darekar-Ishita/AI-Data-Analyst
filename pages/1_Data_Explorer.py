@@ -5,6 +5,8 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from src.ui import apply_global_styles, render_sidebar
+
 
 # ==========================================================
 # 1. PAGE CONFIGURATION
@@ -16,6 +18,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+apply_global_styles()
 
 
 # ==========================================================
@@ -46,11 +50,6 @@ st.markdown("""
 /* Hide Streamlit's automatically generated page navigation */
 [data-testid="stSidebarNav"] {
     display: none !important;
-}
-
-/* Sidebar */
-[data-testid="stSidebar"] {
-    min-width: 260px;
 }
 
 /* Main page */
@@ -93,12 +92,6 @@ st.markdown("""
     border-radius: 10px;
 }
 
-/* Sidebar title */
-.sidebar-title {
-    font-size: 24px;
-    font-weight: 750;
-}
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -107,61 +100,7 @@ st.markdown("""
 # 4. CUSTOM SIDEBAR
 # ==========================================================
 
-with st.sidebar:
-
-    st.markdown(
-        '<div class="sidebar-title">📊 DataPilot AI</div>',
-        unsafe_allow_html=True
-    )
-
-    st.caption("Intelligent Data Analytics Platform")
-
-    st.divider()
-
-    st.markdown("### Navigation")
-
-    st.page_link(
-        "app.py",
-        label="Dashboard",
-        icon="🏠"
-    )
-
-    st.page_link(
-        "pages/1_Data_Explorer.py",
-        label="Data Explorer",
-        icon="📁"
-    )
-
-    st.page_link(
-        "pages/2_AI_Chat.py",
-        label="AI Analyst Chat",
-        icon="🤖"
-    )
-
-    st.page_link(
-        "pages/3_Visualizations.py",
-        label="Visualizations",
-        icon="📈"
-    )
-
-    st.page_link(
-        "pages/4_Reports.py",
-        label="Reports",
-        icon="📑"
-    )
-
-    st.divider()
-
-    st.markdown("### AI Engine")
-
-    st.markdown("🟢 Groq API")
-    st.markdown("🟢 DuckDB")
-    st.markdown("🟢 Pandas")
-    st.markdown("🟢 Plotly")
-
-    st.divider()
-
-    st.caption("DataPilot AI | Version 1.0")
+render_sidebar()
 
 
 # ==========================================================
@@ -255,7 +194,7 @@ rows_per_page = st.selectbox(
 
 st.dataframe(
     original_df.head(rows_per_page),
-    use_container_width=True,
+    width="stretch",
     hide_index=True
 )
 
@@ -393,7 +332,7 @@ st.metric(
 
 st.dataframe(
     filtered_df,
-    use_container_width=True,
+    width="stretch",
     hide_index=True
 )
 
@@ -419,7 +358,7 @@ column_info = pd.DataFrame({
 
 st.dataframe(
     column_info,
-    use_container_width=True,
+    width="stretch",
     hide_index=True
 )
 
@@ -439,7 +378,7 @@ if not numeric_df.empty:
 
     st.dataframe(
         numeric_df.describe().T,
-        use_container_width=True
+        width="stretch"
     )
 
 else:
@@ -481,7 +420,7 @@ if not missing_data.empty:
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch"
     )
 
 else:
@@ -512,7 +451,7 @@ if duplicate_rows > 0:
 
         st.dataframe(
             duplicates,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -543,7 +482,7 @@ with download_col1:
         data=csv_data,
         file_name="filtered_dataset.csv",
         mime="text/csv",
-        use_container_width=True
+        width="stretch"
     )
 
 
@@ -567,7 +506,7 @@ with download_col2:
         data=excel_buffer.getvalue(),
         file_name="filtered_dataset.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        use_container_width=True
+        width="stretch"
     )
 
 

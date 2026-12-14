@@ -5,6 +5,7 @@ import pandas as pd
 from src.ai_engine import generate_sql, generate_insights
 from src.database import get_schema, execute_query
 from src.sql_validator import validate_sql
+from src.ui import apply_global_styles, render_sidebar
 
 
 # ==========================================================
@@ -17,6 +18,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+apply_global_styles()
 
 
 # ==========================================================
@@ -42,11 +45,6 @@ st.markdown("""
 /* Hide Streamlit's automatically generated page navigation */
 [data-testid="stSidebarNav"] {
     display: none !important;
-}
-
-/* Sidebar */
-[data-testid="stSidebar"] {
-    min-width: 260px;
 }
 
 /* Main page */
@@ -89,61 +87,7 @@ st.markdown("""
 # 4. CUSTOM SIDEBAR
 # ==========================================================
 
-with st.sidebar:
-
-    st.markdown(
-        '<div style="font-size:24px;font-weight:750;">'
-        '📊 DataPilot AI</div>',
-        unsafe_allow_html=True
-    )
-
-    st.caption("Intelligent Data Analytics Platform")
-
-    st.divider()
-
-    st.markdown("### Navigation")
-
-    st.page_link(
-        "app.py",
-        label="Dashboard",
-        icon="🏠"
-    )
-
-    st.page_link(
-        "pages/1_Data_Explorer.py",
-        label="Data Explorer",
-        icon="📁"
-    )
-
-    st.page_link(
-        "pages/2_AI_Chat.py",
-        label="AI Analyst Chat",
-        icon="🤖"
-    )
-
-    st.page_link(
-        "pages/3_Visualizations.py",
-        label="Visualizations",
-        icon="📈"
-    )
-
-    st.page_link(
-        "pages/4_Reports.py",
-        label="Reports",
-        icon="📑"
-    )
-
-    st.divider()
-
-    st.markdown("### AI Engine")
-
-    st.markdown("🟢 Groq API")
-    st.markdown("🟢 DuckDB")
-    st.markdown("🟢 SQL Validator")
-
-    st.divider()
-
-    st.caption("DataPilot AI | Version 1.0")
+render_sidebar()
 
 
 # ==========================================================
@@ -259,7 +203,7 @@ for message in st.session_state["ai_chat_messages"]:
 
             st.dataframe(
                 message["results"],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True
             )
 
@@ -348,7 +292,7 @@ if user_question:
 
             st.dataframe(
                 query_results,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True
             )
 

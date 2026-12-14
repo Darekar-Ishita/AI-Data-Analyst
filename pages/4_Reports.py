@@ -20,6 +20,7 @@ from reportlab.platypus import (
 )
 
 from src.ai_engine import generate_insights
+from src.ui import apply_global_styles, render_sidebar
 
 
 # ==========================================================
@@ -32,6 +33,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+apply_global_styles()
 
 
 # ==========================================================
@@ -56,10 +59,6 @@ st.markdown("""
 
 [data-testid="stSidebarNav"] {
     display: none !important;
-}
-
-[data-testid="stSidebar"] {
-    min-width: 260px;
 }
 
 .block-container {
@@ -101,57 +100,7 @@ st.markdown("""
 # 4. CUSTOM SIDEBAR
 # ==========================================================
 
-with st.sidebar:
-
-    st.markdown(
-        '<div style="font-size:24px;font-weight:750;">'
-        '📊 DataPilot AI</div>',
-        unsafe_allow_html=True
-    )
-
-    st.caption("Intelligent Data Analytics Platform")
-
-    st.divider()
-
-    st.markdown("### Navigation")
-
-    st.page_link("app.py", label="Dashboard", icon="🏠")
-
-    st.page_link(
-        "pages/1_Data_Explorer.py",
-        label="Data Explorer",
-        icon="📁"
-    )
-
-    st.page_link(
-        "pages/2_AI_Chat.py",
-        label="AI Analyst Chat",
-        icon="🤖"
-    )
-
-    st.page_link(
-        "pages/3_Visualizations.py",
-        label="Visualizations",
-        icon="📈"
-    )
-
-    st.page_link(
-        "pages/4_Reports.py",
-        label="Reports",
-        icon="📑"
-    )
-
-    st.divider()
-
-    st.markdown("### AI Engine")
-    st.markdown("🟢 Groq API")
-    st.markdown("🟢 DuckDB")
-    st.markdown("🟢 Pandas")
-    st.markdown("🟢 ReportLab")
-
-    st.divider()
-
-    st.caption("DataPilot AI | Version 1.0")
+render_sidebar()
 
 
 # ==========================================================
@@ -275,7 +224,7 @@ with quality_col1:
 
         st.dataframe(
             missing_df,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -297,7 +246,7 @@ with quality_col2:
 
             st.dataframe(
                 df[df.duplicated(keep=False)],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True
             )
 
@@ -321,7 +270,7 @@ if not numeric_df.empty:
 
     st.dataframe(
         statistics_df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -353,7 +302,7 @@ profile_df = pd.DataFrame({
 
 st.dataframe(
     profile_df,
-    use_container_width=True,
+    width="stretch",
     hide_index=True
 )
 
@@ -378,7 +327,7 @@ if "report_ai_summary" not in st.session_state:
 
 if st.button(
     "✨ Generate AI Executive Summary",
-    use_container_width=True
+    width="stretch"
 ):
 
     try:
@@ -799,7 +748,7 @@ with download_col1:
             data=pdf_data,
             file_name="DataPilot_Analysis_Report.pdf",
             mime="application/pdf",
-            use_container_width=True
+            width="stretch"
         )
 
     except Exception as error:
@@ -891,7 +840,7 @@ with download_col2:
             data=excel_buffer.getvalue(),
             file_name="DataPilot_Analysis_Report.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            use_container_width=True
+            width="stretch"
         )
 
 
@@ -908,7 +857,7 @@ with download_col3:
         data=csv_data,
         file_name="DataPilot_Dataset.csv",
         mime="text/csv",
-        use_container_width=True
+        width="stretch"
     )
 
 

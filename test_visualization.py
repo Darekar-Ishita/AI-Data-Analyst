@@ -17,45 +17,46 @@ data = {
 df = pd.DataFrame(data)
 
 
-print("Testing chart recommendations...")
+def main():
+    print("Testing chart recommendations...")
 
-print(get_chart_recommendations(df))
+    print(get_chart_recommendations(df))
+
+    print("\nTesting Bar Chart...")
+
+    create_chart(
+        df,
+        chart_type="Bar Chart",
+        x="Product",
+        y="Sales"
+    )
+
+    print("Bar chart created successfully!")
+
+    print("\nTesting Pie Chart...")
+
+    create_chart(
+        df,
+        chart_type="Pie Chart",
+        x="Product",
+        y="Sales"
+    )
+
+    print("Pie chart created successfully!")
+
+    print("\nTesting Scatter Plot...")
+
+    create_chart(
+        df,
+        chart_type="Scatter Plot",
+        x="Sales",
+        y="Profit"
+    )
+
+    print("Scatter plot created successfully!")
+
+    print("\nAll visualization tests completed!")
 
 
-print("\nTesting Bar Chart...")
-
-fig = create_chart(
-    df,
-    chart_type="Bar Chart",
-    x="Product",
-    y="Sales"
-)
-
-print("Bar chart created successfully!")
-
-
-print("\nTesting Pie Chart...")
-
-fig = create_chart(
-    df,
-    chart_type="Pie Chart",
-    x="Product",
-    y="Sales"
-)
-
-print("Pie chart created successfully!")
-
-
-print("\nTesting Scatter Plot...")
-
-fig = create_chart(
-    df,
-    chart_type="Scatter Plot",
-    x="Sales",
-    y="Profit"
-)
-
-print("Scatter plot created successfully!")
-
-
-print("\nAll visualization tests completed!")
+if __name__ == "__main__":
+    main()

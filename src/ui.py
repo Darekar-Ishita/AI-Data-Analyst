@@ -14,12 +14,18 @@ def apply_global_styles():
 
     /* Consistent sidebar */
     [data-testid="stSidebar"] {
-        min-width: 270px;
-        max-width: 270px;
+        background-color: var(--secondary-background-color);
+        border-right: 1px solid var(--border-color);
     }
 
     [data-testid="stSidebar"] > div:first-child {
         padding-top: 1.5rem;
+    }
+
+    [data-testid="stSidebar"] hr {
+        border-color: var(--border-color);
+        margin-top: 20px;
+        margin-bottom: 20px;
     }
 
     /* Consistent main content */
@@ -80,6 +86,24 @@ def apply_global_styles():
         overflow: hidden;
     }
 
+    @media (max-width: 768px) {
+        .stApp .block-container {
+            padding-top: 1.25rem;
+            padding-bottom: 2rem;
+        }
+
+        .stApp .page-heading,
+        .stApp .page-title,
+        .stApp .main-title {
+            font-size: 24px;
+            line-height: 1.25;
+        }
+
+        .stApp [data-testid="stMetric"] {
+            padding: 12px;
+        }
+    }
+
     </style>
     """, unsafe_allow_html=True)
 
@@ -133,15 +157,6 @@ def render_sidebar():
             label="Reports",
             icon="📑"
         )
-
-        st.divider()
-
-        st.markdown("### AI Engine")
-
-        st.markdown("🟢 Groq API")
-        st.markdown("🟢 DuckDB")
-        st.markdown("🟢 Pandas")
-        st.markdown("🟢 Plotly")
 
         st.divider()
 

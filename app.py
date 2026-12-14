@@ -7,6 +7,7 @@ import streamlit as st
 
 from src.data_loader import load_dataset
 from src.database import load_dataframe
+from src.ui import apply_global_styles, render_sidebar
 
 
 # ==========================================================
@@ -19,6 +20,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+apply_global_styles()
 
 
 # ==========================================================
@@ -160,14 +163,6 @@ st.markdown(
         border-radius: 10px;
     }}
 
-    /* Sidebar separators */
-
-    [data-testid="stSidebar"] hr {{
-        border-color: var(--border-color);
-        margin-top: 20px;
-        margin-bottom: 20px;
-    }}
-
     /* Buttons */
 
     div.stButton > button {{
@@ -209,67 +204,7 @@ if "loaded_file_signature" not in st.session_state:
 # 5. SIDEBAR NAVIGATION
 # ==========================================================
 
-with st.sidebar:
-
-    st.markdown(
-        '<div class="brand-title">📊 DataPilot AI</div>',
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        '<div class="brand-subtitle">'
-        'Intelligent Data Analytics Platform'
-        '</div>',
-        unsafe_allow_html=True
-    )
-
-    st.divider()
-
-    st.markdown("### Navigation")
-
-    st.page_link(
-        "app.py",
-        label="Dashboard",
-        icon="🏠"
-    )
-
-    st.page_link(
-        "pages/1_Data_Explorer.py",
-        label="Data Explorer",
-        icon="📁"
-    )
-
-    st.page_link(
-        "pages/2_AI_Chat.py",
-        label="AI Analyst Chat",
-        icon="🤖"
-    )
-
-    st.page_link(
-        "pages/3_Visualizations.py",
-        label="Visualizations",
-        icon="📈"
-    )
-
-    st.page_link(
-        "pages/4_Reports.py",
-        label="Reports",
-        icon="📑"
-    )
-
-    st.divider()
-
-    st.markdown("### AI Engine")
-
-    st.markdown("🟢 Groq API")
-    st.markdown("🟢 DuckDB")
-    st.markdown("🟢 Pandas")
-    st.markdown("🟢 Plotly")
-
-    st.divider()
-
-    st.caption("AI Data Analyst")
-    st.caption("Version 1.0")
+render_sidebar()
 
 
 # ==========================================================
@@ -424,7 +359,7 @@ if df is not None:
 
     st.dataframe(
         df.head(10),
-        use_container_width=True,
+        width="stretch",
         hide_index=True
     )
 
@@ -496,7 +431,7 @@ if df is not None:
 
         st.plotly_chart(
             fig,
-            use_container_width=True
+            width="stretch"
         )
 
     elif numeric_columns:
@@ -516,7 +451,7 @@ if df is not None:
 
         st.plotly_chart(
             fig,
-            use_container_width=True
+            width="stretch"
         )
 
     else:
@@ -546,7 +481,7 @@ if df is not None:
 
         st.dataframe(
             column_info,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 

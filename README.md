@@ -11,6 +11,9 @@ DataPilot AI is a Streamlit dashboard for exploring CSV and Excel datasets, buil
 - **Reports:** Generate and download PDF and Excel analysis reports.
 - **What-if Analysis:** Adjust a numeric metric or model revenue and optional profit using selected price, quantity, and cost columns. Calculations run locally; optional AI explanations use a separate Groq key. Results are scenarios, not guaranteed forecasts.
 
+  <img width="948" height="419" alt="image" src="https://github.com/user-attachments/assets/d61b9273-9497-49e6-ba9c-41a006f71b95" />
+
+
 ## Requirements
 
 - Python 3

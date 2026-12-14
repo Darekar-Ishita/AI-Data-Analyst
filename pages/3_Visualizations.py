@@ -1,11 +1,13 @@
 
 import io
+import re
 
 import pandas as pd
 import plotly.express as px
 import plotly.figure_factory as ff
 import streamlit as st
 
+from src.dashboard_image import create_dashboard_png
 from src.ui import apply_global_styles, render_sidebar
 
 
@@ -170,6 +172,48 @@ col1.metric("Dataset", dataset_name)
 col2.metric("Total Records", f"{len(df):,}")
 col3.metric("Total Columns", f"{len(df.columns):,}")
 col4.metric("Numeric Columns", f"{len(numeric_columns):,}")
+
+st.markdown(
+    '<div class="section-title">Download Complete Dashboard</div>',
+    unsafe_allow_html=True
+)
+st.caption(
+    "Export a single PNG with dataset metrics, category performance, "
+    "numeric distribution, correlation, and trends when available."
+)
+
+image_state_key = "visualization_dashboard_png"
+signature_state_key = "visualization_dashboard_signature"
+dataset_signature = st.session_state.get("loaded_file_signature")
+if not dataset_signature:
+    dataset_signature = (
+        f"{dataset_name}:{len(df)}:{','.join(map(str, df.columns))}"
+    )
+dataset_signature = f"{dataset_signature}:{dataset_name}"
+
+if st.session_state.get(signature_state_key) != dataset_signature:
+    st.session_state.pop(image_state_key, None)
+    st.session_state[signature_state_key] = dataset_signature
+
+if image_state_key not in st.session_state:
+    with st.spinner("Preparing your dashboard image..."):
+        st.session_state[image_state_key] = create_dashboard_png(
+            df,
+            dataset_name,
+        )
+
+safe_dataset_name = re.sub(
+    r"[^A-Za-z0-9_-]+",
+    "_",
+    dataset_name.rsplit(".", 1)[0],
+).strip("_") or "dataset"
+st.download_button(
+    "Download Complete Dashboard (PNG)",
+    data=st.session_state[image_state_key],
+    file_name=f"{safe_dataset_name}_dashboard.png",
+    mime="image/png",
+    key="download_complete_dashboard_png",
+)
 
 st.divider()
 

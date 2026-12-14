@@ -12,3 +12,4 @@ sqlglot
 pytest
 statsmodels
 reportlab
+Pillow

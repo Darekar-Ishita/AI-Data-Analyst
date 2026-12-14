@@ -22,6 +22,35 @@ Upload multiple files from the Dashboard. Each file remains a separate dataset, 
 
   <img width="948" height="419" alt="image" src="https://github.com/user-attachments/assets/d61b9273-9497-49e6-ba9c-41a006f71b95" />
 
+## Application flow
+
+```mermaid
+flowchart TD
+    A([Open DataPilot AI]) --> B[Upload one or more CSV/XLSX files]
+    B --> C[Validate and load datasets]
+    C --> D{Combine files?}
+    D -->|No| E[Keep datasets separate]
+    D -->|Append| F[Select files with matching columns]
+    D -->|Join| G[Choose datasets, key columns, and join type]
+    F --> H[Preview and add combined dataset]
+    G --> H
+    E --> I[Select active dataset]
+    H --> I
+    I --> J{Choose an analysis}
+    J --> K[Dashboard and Data Explorer]
+    J --> L[Visualizations and Reports]
+    J --> M[AI Analyst Chat]
+    M --> N[Groq generates SQL]
+    N --> O[Validate read-only query]
+    O --> P[Run query in DuckDB]
+    P --> Q[Show results and AI explanation]
+    J --> R[What-if Analysis]
+    R --> S[Calculate scenario locally]
+    S --> T{Request AI explanation?}
+    T -->|Yes| U[Groq using GROQ_API_KEY_2]
+    T -->|No| V[Show scenario results]
+    U --> V
+```
 
 ## Requirements
 

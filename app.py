@@ -1,5 +1,6 @@
 
 import hashlib
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -7,6 +8,7 @@ import streamlit as st
 
 from src.data_loader import load_dataset
 from src.database import load_dataframe
+from src.dataset_operations import append_dataframes, join_dataframes
 from src.ui import apply_global_styles, render_sidebar
 
 
@@ -20,6 +22,30 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+
+def _unique_dataset_name(base_name, datasets):
+    path = Path(base_name)
+    candidate = path.name
+    suffix = 2
+
+    while candidate in datasets:
+        candidate = f"{path.stem} ({suffix}){path.suffix}"
+        suffix += 1
+
+    return candidate
+
+
+def _activate_dataset(dataset_name, sync_selector=False):
+    dataframe = st.session_state["datasets"][dataset_name]
+    st.session_state["active_dataset_name"] = dataset_name
+    st.session_state["dataframe"] = dataframe
+    st.session_state["dataset_name"] = dataset_name
+    load_dataframe(dataframe)
+
+    if sync_selector:
+        st.session_state["active_dataset_selector"] = dataset_name
+
 
 apply_global_styles()
 
@@ -196,8 +222,25 @@ if "dataframe" not in st.session_state:
 if "dataset_name" not in st.session_state:
     st.session_state["dataset_name"] = None
 
-if "loaded_file_signature" not in st.session_state:
-    st.session_state["loaded_file_signature"] = None
+if "datasets" not in st.session_state:
+    st.session_state["datasets"] = {}
+
+if "active_dataset_name" not in st.session_state:
+    st.session_state["active_dataset_name"] = None
+
+if "uploaded_file_signatures" not in st.session_state:
+    st.session_state["uploaded_file_signatures"] = set()
+
+if not st.session_state["datasets"] and st.session_state["dataframe"] is not None:
+    existing_name = st.session_state["dataset_name"] or "Uploaded dataset"
+    st.session_state["datasets"][existing_name] = st.session_state["dataframe"]
+    st.session_state["active_dataset_name"] = existing_name
+
+if (
+    st.session_state["datasets"]
+    and st.session_state["active_dataset_name"] not in st.session_state["datasets"]
+):
+    _activate_dataset(next(iter(st.session_state["datasets"])), sync_selector=True)
 
 
 # ==========================================================
@@ -234,39 +277,239 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-uploaded_file = st.file_uploader(
+uploaded_files = st.file_uploader(
     "Upload your dataset",
     type=["csv", "xlsx"],
-    help="Supported formats: CSV and Excel (.xlsx)"
+    help="Upload one or more CSV or Excel files (.xlsx).",
+    accept_multiple_files=True,
 )
 
-if uploaded_file is not None:
-
-    file_bytes = uploaded_file.getvalue()
-
-    file_hash = hashlib.sha256(file_bytes).hexdigest()
-
-    if st.session_state["loaded_file_signature"] != file_hash:
-
+if uploaded_files:
+    newly_loaded_names = []
+    for uploaded_file in uploaded_files:
+        file_hash = hashlib.sha256(uploaded_file.getvalue()).hexdigest()
+        if file_hash in st.session_state["uploaded_file_signatures"]:
+            continue
         try:
-
             with st.spinner("Processing your dataset..."):
-
                 df_loaded = load_dataset(uploaded_file)
+            dataset_name = _unique_dataset_name(
+                uploaded_file.name,
+                st.session_state["datasets"],
+            )
+            st.session_state["datasets"][dataset_name] = df_loaded
+            st.session_state["uploaded_file_signatures"].add(file_hash)
+            newly_loaded_names.append(dataset_name)
+            st.success(f"Loaded dataset: {dataset_name}")
+        except Exception as error:
+            st.error(f"Could not load {uploaded_file.name}: {error}")
 
-                load_dataframe(df_loaded)
+    if newly_loaded_names:
+        _activate_dataset(newly_loaded_names[-1], sync_selector=True)
 
-                st.session_state["dataframe"] = df_loaded
-                st.session_state["dataset_name"] = uploaded_file.name
-                st.session_state["loaded_file_signature"] = file_hash
 
-            st.success(
-                f"Successfully loaded: {uploaded_file.name}"
+dataset_names = list(st.session_state["datasets"])
+if len(dataset_names) >= 2:
+    st.caption(
+        f"{len(dataset_names)} datasets are available. Choose datasets below "
+        "to keep them separate, append matching files, or join related files."
+    )
+
+    combine_mode = st.radio(
+        "Combine datasets",
+        options=[
+            "Join related files by a key",
+            "Append files with matching columns",
+        ],
+        horizontal=True,
+    )
+
+    if combine_mode == "Append files with matching columns":
+        append_names = st.multiselect(
+            "Choose datasets to append",
+            options=dataset_names,
+            default=dataset_names[:2],
+            key="append_dataset_names",
+        )
+
+        if len(append_names) < 2:
+            st.info("Select at least two datasets to append.")
+        else:
+            expected_columns = set(
+                st.session_state["datasets"][append_names[0]].columns
+            )
+            columns_match = all(
+                set(st.session_state["datasets"][name].columns)
+                == expected_columns
+                for name in append_names[1:]
             )
 
-        except Exception as error:
+            if not columns_match:
+                st.warning(
+                    "The selected datasets must have the same column names "
+                    "to append rows."
+                )
+            else:
+                append_signature = tuple(append_names)
+                if st.button("Preview appended dataset", key="preview_append"):
+                    try:
+                        st.session_state["append_preview"] = append_dataframes(
+                            [
+                                st.session_state["datasets"][name]
+                                for name in append_names
+                            ]
+                        )
+                        st.session_state["append_preview_signature"] = (
+                            append_signature
+                        )
+                    except ValueError as error:
+                        st.error(f"Could not append datasets: {error}")
 
-            st.error(f"Dataset loading failed: {error}")
+                if (
+                    st.session_state.get("append_preview_signature")
+                    == append_signature
+                ):
+                    append_preview = st.session_state["append_preview"]
+                    st.caption(
+                        f"Preview: {len(append_preview):,} rows and "
+                        f"{len(append_preview.columns):,} columns."
+                    )
+                    st.dataframe(
+                        append_preview.head(10),
+                        width="stretch",
+                        hide_index=True,
+                    )
+                    if st.button("Add appended dataset", key="add_appended"):
+                        combined_name = _unique_dataset_name(
+                            f"Appended: {' + '.join(append_names)}",
+                            st.session_state["datasets"],
+                        )
+                        st.session_state["datasets"][combined_name] = (
+                            append_preview
+                        )
+                        _activate_dataset(combined_name, sync_selector=True)
+                        st.session_state["append_preview_signature"] = None
+                        st.session_state["append_preview"] = None
+                        st.success(f"Added and selected {combined_name}.")
+
+    else:
+        left_name = st.selectbox(
+            "Left dataset",
+            options=dataset_names,
+            key="join_left_dataset",
+        )
+        right_options = [name for name in dataset_names if name != left_name]
+        right_name = st.selectbox(
+            "Right dataset",
+            options=right_options,
+            key="join_right_dataset",
+        )
+
+        left_dataframe = st.session_state["datasets"][left_name]
+        right_dataframe = st.session_state["datasets"][right_name]
+        left_columns = list(left_dataframe.columns)
+        right_columns = list(right_dataframe.columns)
+
+        left_key = st.selectbox("Left join column", options=left_columns)
+        right_key_default = (
+            right_columns.index(left_key)
+            if left_key in right_columns
+            else 0
+        )
+        right_key = st.selectbox(
+            "Right join column",
+            options=right_columns,
+            index=right_key_default,
+        )
+        join_type_labels = {
+            "Left (keep every left row)": "left",
+            "Inner (keep matching rows)": "inner",
+            "Right (keep every right row)": "right",
+            "Full (keep all rows)": "outer",
+        }
+        join_type_label = st.selectbox(
+            "Join type",
+            options=list(join_type_labels),
+        )
+        join_type = join_type_labels[join_type_label]
+        join_signature = (
+            left_name,
+            left_key,
+            right_name,
+            right_key,
+            join_type,
+        )
+
+        if (
+            left_dataframe[left_key].duplicated().any()
+            and right_dataframe[right_key].duplicated().any()
+        ):
+            st.warning(
+                "Both join columns contain duplicates. This can create "
+                "many-to-many matches and increase the result size."
+            )
+
+        st.caption(
+            "Joining creates a new dataset and keeps both original datasets."
+        )
+        if st.button("Preview joined dataset", key="preview_join"):
+            try:
+                st.session_state["join_preview"] = join_dataframes(
+                    left_dataframe,
+                    right_dataframe,
+                    left_key,
+                    right_key,
+                    join_type,
+                )
+                st.session_state["join_preview_signature"] = join_signature
+            except (TypeError, ValueError) as error:
+                st.error(f"Could not join datasets: {error}")
+
+        if st.session_state.get("join_preview_signature") == join_signature:
+            join_preview = st.session_state["join_preview"]
+            st.caption(
+                f"Preview: {len(join_preview):,} rows and "
+                f"{len(join_preview.columns):,} columns."
+            )
+            st.dataframe(
+                join_preview.head(10),
+                width="stretch",
+                hide_index=True,
+            )
+            if join_preview.empty:
+                st.warning(
+                    "This join has no matching rows. Choose another join type "
+                    "or key before adding it."
+                )
+            elif st.button("Add joined dataset", key="add_joined"):
+                joined_name = _unique_dataset_name(
+                    f"Joined: {left_name} + {right_name}",
+                    st.session_state["datasets"],
+                )
+                st.session_state["datasets"][joined_name] = join_preview
+                _activate_dataset(joined_name, sync_selector=True)
+                st.session_state["join_preview_signature"] = None
+                st.session_state["join_preview"] = None
+                st.success(f"Added and selected {joined_name}.")
+
+
+dataset_names = list(st.session_state["datasets"])
+if dataset_names:
+    active_dataset_name = st.session_state["active_dataset_name"]
+    active_index = (
+        dataset_names.index(active_dataset_name)
+        if active_dataset_name in dataset_names
+        else 0
+    )
+    selected_dataset_name = st.selectbox(
+        "Active dataset",
+        options=dataset_names,
+        index=active_index,
+        key="active_dataset_selector",
+        help="Choose which dataset the analysis pages use.",
+    )
+    if selected_dataset_name != st.session_state["active_dataset_name"]:
+        _activate_dataset(selected_dataset_name)
 
 
 # ==========================================================

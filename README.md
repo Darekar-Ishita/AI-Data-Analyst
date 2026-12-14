@@ -4,12 +4,21 @@ DataPilot AI is a Streamlit dashboard for exploring CSV and Excel datasets, buil
 
 ## Features
 
-- **Dataset dashboard:** Upload CSV or XLSX files and review record counts, columns, missing values, duplicates, and a data preview.
+- **Dataset dashboard:** Upload multiple CSV or XLSX files, switch between datasets, and review record counts, columns, missing values, duplicates, and data previews.
+- **Combine datasets:** Append files with matching column names, or join related files by choosing the key columns and join type. Preview the result before adding it; original datasets remain available.
 - **Data Explorer:** Filter and inspect records, then export filtered data as CSV or Excel.
 - **AI Analyst Chat:** Ask questions about a dataset. Groq generates SQL, the app validates it, and DuckDB runs it against the uploaded data.
 - **Visualizations:** Create interactive charts and download charts as HTML or a summary dashboard image as PNG.
 - **Reports:** Generate and download PDF and Excel analysis reports.
 - **What-if Analysis:** Adjust a numeric metric or model revenue and optional profit using selected price, quantity, and cost columns. Calculations run locally; optional AI explanations use a separate Groq key. Results are scenarios, not guaranteed forecasts.
+
+## Working with multiple files
+
+Upload multiple files from the Dashboard. Each file remains a separate dataset, and **Active dataset** controls which one the analysis pages use.
+
+- To combine unrelated files with the same columns, choose **Append files with matching columns**, select the files, preview the appended rows, then add the new dataset.
+- To combine related files, choose **Join related files by a key**, select the left and right datasets, choose the matching key columns and join type, then preview and add the result.
+- Join types are left, inner, right, and full. Duplicate keys can produce multiple matching rows, so check the preview and row count before adding the result.
 
   <img width="948" height="419" alt="image" src="https://github.com/user-attachments/assets/d61b9273-9497-49e6-ba9c-41a006f71b95" />
 

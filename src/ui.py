@@ -158,6 +158,12 @@ def render_sidebar():
             icon="📑"
         )
 
+        st.page_link(
+            "pages/5_What_if_Analysis.py",
+            label="What-if Analysis",
+            icon="🧪"
+        )
+
         st.divider()
 
         st.caption("DataPilot AI | Version 1.0")

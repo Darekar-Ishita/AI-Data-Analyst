@@ -50,6 +50,25 @@ flowchart TD
     T -->|Yes| U[Groq using GROQ_API_KEY_2]
     T -->|No| V[Show scenario results]
     U --> V
+
+    classDef startEnd fill:#0f172a,stroke:#38bdf8,color:#f8fafc,stroke-width:2px;
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:1.5px;
+    classDef dataset fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:1.5px;
+    classDef process fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px;
+    classDef decision fill:#ffedd5,stroke:#f97316,color:#7c2d12,stroke-width:2px;
+    classDef analysis fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:1.5px;
+    classDef ai fill:#fce7f3,stroke:#db2777,color:#831843,stroke-width:1.5px;
+    classDef local fill:#cffafe,stroke:#0891b2,color:#164e63,stroke-width:1.5px;
+
+    class A startEnd;
+    class B input;
+    class C,E,I dataset;
+    class D,J,T decision;
+    class F,G,H,O process;
+    class K,L analysis;
+    class M,N,Q,U ai;
+    class P,R,S,V local;
+    linkStyle default stroke:#64748b,stroke-width:1.5px;
 ```
 
 ## Requirements

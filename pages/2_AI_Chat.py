@@ -16,7 +16,7 @@ st.set_page_config(
     page_title="AI Analyst Chat | DataPilot AI",
     page_icon="assets/datapilot-icon.png",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 apply_global_styles()

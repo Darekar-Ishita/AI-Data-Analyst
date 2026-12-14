@@ -12,10 +12,17 @@ def apply_global_styles():
         display: none !important;
     }
 
+    #root,
+    #root > div,
+    [data-testid="stApp"],
+    [data-testid="stAppViewContainer"] {
+        background-color: inherit !important;
+    }
+
     /* Consistent sidebar */
     [data-testid="stSidebar"] {
-        background-color: var(--secondary-background-color);
-        border-right: 1px solid var(--border-color);
+        background-color: inherit !important;
+        border-right: 1px solid rgba(128, 128, 128, 0.25);
     }
 
     [data-testid="stSidebar"] > div:first-child {
@@ -23,7 +30,7 @@ def apply_global_styles():
     }
 
     [data-testid="stSidebar"] hr {
-        border-color: var(--border-color);
+        border-color: rgba(128, 128, 128, 0.25);
         margin-top: 20px;
         margin-bottom: 20px;
     }

@@ -20,7 +20,7 @@ st.set_page_config(
     page_title="DataPilot AI | Analytics Dashboard",
     page_icon="assets/datapilot-icon.png",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 
@@ -109,8 +109,8 @@ st.markdown(
     /* Sidebar */
 
     [data-testid="stSidebar"] {{
-        background-color: var(--secondary-background-color);
-        border-right: 1px solid var(--border-color);
+        background-color: inherit;
+        border-right: 1px solid rgba(128, 128, 128, 0.25);
     }}
 
     [data-testid="stHeader"] {{

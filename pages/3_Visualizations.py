@@ -17,7 +17,7 @@ from src.ui import apply_global_styles, render_sidebar
 
 st.set_page_config(
     page_title="Visualizations | DataPilot AI",
-    page_icon="📈",
+    page_icon="assets/datapilot-icon.png",
     layout="wide",
     initial_sidebar_state="expanded"
 )

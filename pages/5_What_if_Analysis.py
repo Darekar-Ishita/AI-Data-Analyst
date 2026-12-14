@@ -14,7 +14,7 @@ from src.what_if import (
 
 st.set_page_config(
     page_title="What-if Analysis | DataPilot AI",
-    page_icon="🧪",
+    page_icon="assets/datapilot-icon.png",
     layout="wide",
     initial_sidebar_state="expanded",
 )

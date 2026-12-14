@@ -137,26 +137,6 @@ Revenue = UnitPrice * Quantity
 Profit = Revenue - (UnitCost * Quantity)
 ```
 
-## Deploy to Render
-
-Create a **Web Service** connected to this repository and use:
-
-- **Build command:** `pip install -r requirements.txt`
-- **Start command:** `streamlit run app.py --server.address 0.0.0.0 --server.port $PORT`
-
-Add `GROQ_API_KEY` and, if you want What-if AI explanations, `GROQ_API_KEY_2` in the service's **Environment** settings. Free-instance limits and sleep behavior may affect availability and response times.
-
-### Share a branded link preview
-
-The `share/` folder contains a static page with Open Graph metadata and the DataPilot AI preview image. To deploy it, create a separate **Static Site** in Render from this repository:
-
-- **Root directory:** leave blank
-- **Build command:** leave blank
-- **Publish directory:** `share`
-- **Name:** `datapilot-ai-share` (if available)
-
-The share page links to the web app above. If Render assigns a different URL, update the `og:url`, `og:image`, `og:image:secure_url`, and `twitter:image` URLs in `share/index.html` to use that exact URL, then push the change and wait for the static site to redeploy. Share the Static Site URL to show the preview card; the existing web app URL remains unchanged.
-
 ## Run tests
 
 Install the requirements, then run:

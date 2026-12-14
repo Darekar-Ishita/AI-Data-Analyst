@@ -1,0 +1,111 @@
+# DataPilot AI
+
+DataPilot AI is a Streamlit dashboard for exploring CSV and Excel datasets, building visualizations, and using AI-assisted analysis.
+
+## Features
+
+- **Dataset dashboard:** Upload CSV or XLSX files and review record counts, columns, missing values, duplicates, and a data preview.
+- **Data Explorer:** Filter and inspect records, then export filtered data as CSV or Excel.
+- **AI Analyst Chat:** Ask questions about a dataset. Groq generates SQL, the app validates it, and DuckDB runs it against the uploaded data.
+- **Visualizations:** Create interactive charts and download charts as HTML or a summary dashboard image as PNG.
+- **Reports:** Generate and download PDF and Excel analysis reports.
+- **What-if Analysis:** Adjust a numeric metric or model revenue and optional profit using selected price, quantity, and cost columns. Calculations run locally; optional AI explanations use a separate Groq key. Results are scenarios, not guaranteed forecasts.
+
+## Requirements
+
+- Python 3
+- A Groq API key is optional and is only needed for Groq-powered features.
+
+## Run locally
+
+Clone the repository and move into the project directory:
+
+```bash
+git clone https://github.com/Darekar-Ishita/AI-Data-Analyst.git
+cd AI-Data-Analyst
+```
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies and start the app:
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Open the local URL printed by Streamlit, usually `http://localhost:8501`.
+
+## Configure Groq API keys
+
+For local development, create a `.env` file in the project root:
+
+```dotenv
+GROQ_API_KEY=your_groq_api_key
+GROQ_API_KEY_2=your_second_groq_api_key
+```
+
+- `GROQ_API_KEY` is used by the app's primary AI features.
+- `GROQ_API_KEY_2` is reserved for What-if Analysis explanations.
+
+Set these as environment variables in your hosting provider when deploying. Keep real keys private: `.env` is excluded by `.gitignore` and should never be committed. Dataset upload, filtering, local calculations, and charts do not require a Groq key.
+
+## Try the sample dataset
+
+Upload [`tests/fixtures/comprehensive_sales_test.csv`](tests/fixtures/comprehensive_sales_test.csv) from the Dashboard. It contains sales data for trying filters, charts, reports, and What-if scenarios.
+
+The sample intentionally includes a duplicate row, missing optional values, and a quantity outlier. Revenue and profit are calculated as:
+
+```text
+Revenue = UnitPrice * Quantity
+Profit = Revenue - (UnitCost * Quantity)
+```
+
+## Deploy to Render
+
+Create a **Web Service** connected to this repository and use:
+
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `streamlit run app.py --server.address 0.0.0.0 --server.port $PORT`
+
+Add `GROQ_API_KEY` and, if you want What-if AI explanations, `GROQ_API_KEY_2` in the service's **Environment** settings. Free-instance limits and sleep behavior may affect availability and response times.
+
+## Run tests
+
+Install the requirements, then run:
+
+```bash
+python -m pytest -q
+```
+
+## Project structure
+
+```text
+app.py                          Main dashboard and dataset upload
+pages/                          Data Explorer, AI Chat, Visualizations, Reports, What-if
+src/                            Data loading, AI, DuckDB, charting, and export logic
+tests/                          Automated tests and sample datasets
+requirements.txt                Python dependencies
+```
+
+## Data and privacy
+
+Uploaded datasets are processed locally by the app's Python and DuckDB components. When you use a Groq-powered feature, the app sends the prompt and relevant context needed for that request to Groq. Avoid using confidential or sensitive datasets unless your organization's policies allow it.
+
+AI-generated SQL is restricted to read-only queries against the uploaded dataset. What-if results are calculated from the selected columns and assumptions; changing a price does not automatically predict how customer demand will respond.
